@@ -11,7 +11,10 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\HtmlString;
 
 class BoxResource extends Resource
 {
@@ -28,12 +31,11 @@ class BoxResource extends Resource
         return $form
             ->schema([
                 Forms\Components\TextInput::make('code')
-                    ->default(uniqid())
+                    ->default(Box::uniqueCode())
                     ->required()
                     ->maxLength(255),
                 Forms\Components\Select::make('location_id')
                     ->relationship('location', 'name')
-                    ->required()
                     ->searchable()
                     ->preload(),
                 Forms\Components\Toggle::make('is_active')
@@ -46,10 +48,24 @@ class BoxResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
+                    ->getStateUsing(function (Box $record) {
+                        $src = route('qr.generate', $record->code);
+                        $img = new HtmlString(<<<CODE
+                            <div class="flex gap-2 items-center">
+                                <img src="$src" alt="Qr Code" width="100" height="100">
+                                $record->code
+                            </div>
+                        CODE);
+                        return $img;
+                    })
+                    ->sortable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('location.name')
+                    ->default('-')
+                    ->sortable()
                     ->searchable(),
-                Tables\Columns\ToggleColumn::make('is_active'),
+                Tables\Columns\ToggleColumn::make('is_active')
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -60,16 +76,25 @@ class BoxResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                Tables\Filters\TernaryFilter::make('is_active'),
+                Tables\Filters\TernaryFilter::make('has_location')
+                    ->nullable()
+                    ->attribute('location_id'),
             ])
             ->actions([
-                Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\BulkAction::make('print')
+                        ->label('Print QR Codes')
+                        ->icon('heroicon-o-printer')
+                        ->action(function (Collection $records) {
+                            Cache::put('qrcodes', $records->pluck('code')->toArray(), 60);
+                            redirect()->route('qr.print');
+                        }),
                 ]),
             ]);
     }
