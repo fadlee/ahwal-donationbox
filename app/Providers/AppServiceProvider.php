@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use Filament\Support\Assets\Js;
 use Filament\Support\Facades\FilamentAsset;
+use Filament\Support\Facades\FilamentView;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,5 +27,10 @@ class AppServiceProvider extends ServiceProvider
             Js::make('qrcode-scanner', resource_path('js/qrcode-scanner.js'))
                 ->loadedOnRequest(),
         ]);
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::PAGE_END,
+            fn () => view('forms.components.qr-code-input-modal')
+        );
     }
 }
