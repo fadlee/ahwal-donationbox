@@ -26,6 +26,11 @@ class UserResource extends Resource
 
     protected static ?int $navigationSort = 20;
 
+    public static function canAccess(): bool
+    {
+        return auth()->user()->role === 'admin';
+    }
+
     public static function form(Form $form): Form
     {
         return $form
