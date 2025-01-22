@@ -29,7 +29,9 @@ class ManageBoxes extends ManageRecords
                 ->icon('heroicon-o-qr-code')
                 ->modalWidth('md')
                 ->action(function (array $data): void {
-                    Box::factory()->count($data['count'])->create();
+                    for ($i = 0; $i < $data['count']; $i++) {
+                        Box::create(['code' => Box::uniqueCode()]);
+                    }
 
                     Notification::make()
                         ->title('Success')
