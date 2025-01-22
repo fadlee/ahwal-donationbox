@@ -1,66 +1,123 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Darsya Peduli
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## About
 
-## About Laravel
+Darsya Peduli is a donation management system built with Laravel that helps track and manage donation boxes placed in various locations. The system helps officers efficiently collect and record donations from these boxes through a QR code-based tracking system.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Donation Box Management
+  - Track donation boxes across multiple locations
+  - Generate unique QR codes for each donation box
+  - Record collection history and amounts
+- Officer Management
+  - Assign officers to specific collection routes/areas
+  - Track officer collection activities
+- QR Code System
+  - Generate unique QR codes for each donation box
+  - Quick scanning for efficient collection recording
+  - Batch printing of QR codes for new donation boxes
+- Collection Tracking
+  - Record collection dates and amounts
+  - Track donation trends by location
+  - Generate collection reports
+- Admin Dashboard (Filament)
+  - Comprehensive management interface
+  - Real-time collection statistics
+  - Report generation
+- Modern UI with Tailwind CSS
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## System Workflow
 
-## Learning Laravel
+1. Admin creates donation box entries in the system
+2. System generates unique QR codes for each box
+3. QR codes are printed and attached to physical donation boxes
+4. Officers scan QR codes during collection rounds
+5. System records collection details (amount, date, officer)
+6. Admin can monitor collections and generate reports
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Requirements
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- PHP 8.2 or higher
+- Composer
+- Node.js & NPM/PNPM
+- MySQL/PostgreSQL
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Installation
 
-## Laravel Sponsors
+1. Clone the repository:
+```bash
+git clone https://github.com/yourusername/darsya-peduli.git
+cd darsya-peduli
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+2. Install PHP dependencies:
+```bash
+composer install
+```
 
-### Premium Partners
+3. Install JavaScript dependencies:
+```bash
+pnpm install
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+4. Set up environment variables:
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Contributing
+5. Configure your database in the `.env` file:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=your_database
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+6. Run migrations:
+```bash
+php artisan migrate
+```
 
-## Code of Conduct
+7. Build assets:
+```bash
+pnpm run build
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Usage
 
-## Security Vulnerabilities
+1. Start the development server:
+```bash
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+2. Access the admin dashboard at `http://localhost:8000/admin`
+
+3. For QR code generation:
+```
+/qr/{box_id}.svg
+```
+
+4. For batch QR code printing:
+```
+/qr/print
+```
+
+5. Officer collection interface:
+```
+/collect
+```
+
+## Dependencies
+
+- [chillerlan/php-qrcode](https://github.com/chillerlan/php-qrcode) - For QR code generation
+- [Filament](https://filamentphp.com/) - Admin panel and UI components
+- Laravel Framework 11.x
+- Tailwind CSS
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is private project for Darsya Peduli.
