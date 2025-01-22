@@ -15,7 +15,6 @@ class QrCodeInput extends TextInput
 
         // Set default properties for the BarcodeInput
         $this->label('QR Code Input')
-            ->readOnly()
             ->placeholder('Scan QR code...');
     }
 
