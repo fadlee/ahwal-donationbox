@@ -5,7 +5,7 @@ COPY . /app
 WORKDIR /app
 # Some composer packages required for frontend
 RUN composer install --prefer-dist --no-scripts --no-dev --no-autoloader
-RUN npm install && npm run build:all
+RUN npm install && npm run build
 
 FROM fadlee/php-base:latest
 
