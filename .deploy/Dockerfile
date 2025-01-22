@@ -39,7 +39,7 @@ COPY --chown=$NON_ROOT_USER:$NON_ROOT_GROUP . $LARAVEL_PATH/
 COPY ./.deploy/config/php/local.ini /usr/local/etc/php/conf.d/local.ini
 
 # Copy frontend build
-COPY --from=frontend-builder /app/public $LARAVEL_PATH/public/
+COPY --chown=$NON_ROOT_USER:$NON_ROOT_GROUP --from=frontend-builder /app/public $LARAVEL_PATH/public/
 
 # Set any ENVs
 ARG APP_KEY=${APP_KEY}
