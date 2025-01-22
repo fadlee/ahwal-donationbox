@@ -1,6 +1,4 @@
-<div x-data="{}"
-    x-load-js="[@js(\Filament\Support\Facades\FilamentAsset::getScriptSrc('qrcode-scanner'))]"
-></div>
+<script src="{{ \Filament\Support\Facades\FilamentAsset::getScriptSrc('qrcode-scanner') }}"></script>
 
 <!-- Filament Modal for Barcode Scanner -->
 <x-filament::modal id="barcode-scanner-modal">
