@@ -35,17 +35,18 @@ class BoxResource extends Resource
     {
         return $form
             ->schema([
-                Forms\Components\TextInput::make('code')
-                    ->default(Box::uniqueCode())
-                    ->required()
-                    ->maxLength(255),
+                // Forms\Components\TextInput::make('code')
+                //     ->default(Box::uniqueCode())
+                //     ->required()
+                //     ->readOnly(),
                 Forms\Components\Select::make('location_id')
                     ->relationship('location', 'name')
                     ->searchable()
                     ->preload(),
-                Forms\Components\Toggle::make('is_active')
-                    ->required(),
-            ]);
+                // Forms\Components\Toggle::make('is_active')
+                //     ->required(),
+            ])
+            ->columns(1);
     }
 
     public static function table(Table $table): Table
@@ -87,8 +88,11 @@ class BoxResource extends Resource
                     ->attribute('location_id'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\EditAction::make()
+                        ->modalWidth('lg'),
+                    Tables\Actions\DeleteAction::make(),
+                ]),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

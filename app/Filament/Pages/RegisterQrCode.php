@@ -2,10 +2,10 @@
 
 namespace App\Filament\Pages;
 
-use App\Forms\Components\QrCodeInput;
 use App\Models\Box;
 use App\Models\Location;
 use DesignTheBox\BarcodeField\Forms\Components\BarcodeInput;
+use Fadlee\FilamentQrCodeField\Forms\Components\QrCodeInput;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Pages\Page;
 use Filament\Forms;
@@ -37,8 +37,6 @@ class RegisterQrCode extends Page
     {
         return $form->statepath('data')
             ->schema([
-                // Forms\Components\TextInput::make('qr_code')
-                //     ->required(),
                 QrCodeInput::make('qr_code')
                     ->label('QR Code')
                     ->rules([
