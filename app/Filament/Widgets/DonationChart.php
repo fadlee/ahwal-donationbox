@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 
 class DonationChart extends ChartWidget
 {
-    protected static ?string $heading = 'Donation Trends';
+    protected static ?string $heading = 'Tren Donasi';
 
     protected int | string | array $columnSpan = 'full';
 
@@ -26,7 +26,7 @@ class DonationChart extends ChartWidget
                 ->sum('amount');
 
             $data->push([
-                'month' => $month->format('M'),
+                'month' => $month->translatedFormat('M'),
                 'total' => $total,
             ]);
         }
@@ -34,7 +34,7 @@ class DonationChart extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Total Donations',
+                    'label' => 'Total Donasi',
                     'data' => $data->pluck('total')->toArray(),
                     'fill' => 'start',
                     'backgroundColor' => 'rgba(147, 51, 234, 0.1)',

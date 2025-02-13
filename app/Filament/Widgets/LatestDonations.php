@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class LatestDonations extends BaseWidget
 {
-    protected static ?string $heading = 'Recent Donations';
+    protected static ?string $heading = 'Donasi Terbaru';
 
     protected int | string | array $columnSpan = 'full';
 
@@ -25,15 +25,15 @@ class LatestDonations extends BaseWidget
                     ->limit(5)
             )
             ->columns([
-                Tables\Columns\TextColumn::make('collected_by')
-                    ->label('Donor')
-                    ->formatStateUsing(fn ($record) => $record->collector?->name ?? '-')
+                Tables\Columns\TextColumn::make('location.name')
+                    ->label('Lokasi')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->label('Date')
+                    ->label('Tanggal')
                     ->date()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('amount')
+                    ->label('Jumlah')
                     ->money('IDR')
                     ->sortable()
                     ->alignRight(),
