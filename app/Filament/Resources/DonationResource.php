@@ -3,9 +3,11 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\DonationResource\Pages;
+use App\Filament\Resources\DonationResource\Pages\ManageDonations;
 use App\Filament\Resources\DonationResource\RelationManagers;
 use App\Models\Box;
 use App\Models\Donation;
+use Fadlee\FilamentQrCodeField\Forms\Components\QrCodeInput;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
@@ -24,6 +26,16 @@ class DonationResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    public static function getModelLabel(): string
+    {
+        return 'Donasi';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'Donasi';
+    }
+
     public static function canAccess(): bool
     {
         return auth()->user()->role === 'admin';
@@ -33,9 +45,38 @@ class DonationResource extends Resource
     {
         return $form
             ->schema([
+                QrCodeInput::make('qr_code')
+                    ->label('Scan QR Code')
+                    ->visibleOn('create')
+                    ->required()
+                    ->rules([
+                        fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
+                            $box = Box::where('code', $value)->first();
+                            if (!$box) {
+                                $fail('QR Code tidak valid.');
+                            }
+                            if (!$box->location_id) {
+                                $fail('QR Code belum diaktivasi.');
+                            }
+                        },
+                    ])
+                    ->live()
+                    ->afterStateUpdated(function (Forms\Set $set, $state, \Livewire\Component $livewire) {;
+                        // trigger validation on change
+                        $livewire->validate();
+
+                        // auto fill box based on qr code
+                        $box = Box::where('code', $state)->first();
+                        if ($box?->id) {
+                            $set('box_id', $box->id);
+                        }
+                        $set('location_id', $box?->location_id);
+                    }),
                 Forms\Components\Select::make('box_id')
+                    ->label('Kode Kotak')
                     ->relationship('box', 'code')
                     ->searchable()
+                    ->disabled()
                     ->preload()
                     ->live()
                     ->afterStateUpdated(function (Forms\Set $set, $state) {
@@ -44,22 +85,20 @@ class DonationResource extends Resource
                         $set('location_id', $box->location_id);
                     }),
                 Forms\Components\Select::make('location_id')
+                    ->label('Lokasi')
                     ->relationship('location', 'name')
-                    ->required()
+                    ->required(fn ($get) => !empty($get('box_id')))
                     ->searchable()
                     ->preload(),
                 Forms\Components\TextInput::make('amount')
-                    ->required()
+                    ->label('Jumlah Donasi')
+                    ->required(fn ($get) => !empty($get('box_id')))
                     ->numeric(),
-                Forms\Components\TextInput::make('status')
-                    ->required()
-                    ->maxLength(255),
-                Forms\Components\Select::make('collected_by')
-                    ->relationship('collectedBy', 'name')
-                    ->required()
-                    ->searchable()
-                    ->preload(),
-            ]);
+                Forms\Components\Textarea::make('meta.notes')
+                    ->label('Catatan'),
+                Forms\Components\Hidden::make('collected_by')
+                    ->default(auth()->user()->id),
+            ])->columns(1);
     }
 
     public static function table(Table $table): Table
@@ -67,15 +106,17 @@ class DonationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('location.name')
+                    ->label('Lokasi')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('box.code')
+                    ->label('Kode Kotak')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('amount')
+                    ->label('Jumlah')
                     ->numeric()
                     ->sortable(),
-                Tables\Columns\TextColumn::make('status')
-                    ->searchable(),
                 Tables\Columns\TextColumn::make('collectedBy.name')
+                    ->label('Nama Petugas')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
@@ -86,13 +127,18 @@ class DonationResource extends Resource
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
+            ->defaultSort('created_at', 'desc')
             ->filters([
                 //
             ])
             ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\ViewAction::make()
+                        ->modalWidth('lg'),
+                    Tables\Actions\EditAction::make()
+                        ->modalWidth('lg'),
+                    Tables\Actions\DeleteAction::make(),
+                ]),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

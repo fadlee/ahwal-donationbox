@@ -23,22 +23,39 @@ class LocationResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    public static function getModelLabel(): string
+    {
+        return 'Lokasi';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'Lokasi';
+    }
+
     public static function form(Form $form): Form
     {
         return $form
             ->schema([
                 Forms\Components\TextInput::make('name')
+                    ->label('Nama Lokasi')
                     ->required()
                     ->maxLength(255),
-                Forms\Components\TextInput::make('address')
+                Forms\Components\Textarea::make('address')
+                    ->label('Alamat')
                     ->maxLength(255),
                 Forms\Components\TextInput::make('contact_name')
+                    ->label('Kontak Person')
                     ->maxLength(255),
                 Forms\Components\TextInput::make('contact_number')
+                    ->label('Nomor Kontak Person')
                     ->maxLength(255),
                 Forms\Components\Toggle::make('is_active')
-                    ->required(),
-            ]);
+                    ->label('Aktif')
+                    ->required()
+                    ->default(true),
+            ])
+            ->columns(1);
     }
 
     public static function table(Table $table): Table
@@ -46,14 +63,31 @@ class LocationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
+                    ->label('Nama Lokasi')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('address')
-                    ->searchable(),
+                    ->label('Alamat')
+                    ->searchable()
+                    ->limit(50),
                 Tables\Columns\TextColumn::make('contact_name')
+                    ->label('Kontak Person')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('contact_number')
+                    ->label('Nomor Kontak')
                     ->searchable(),
-                Tables\Columns\ToggleColumn::make('is_active'),
+                Tables\Columns\TextColumn::make('donations_summary')
+                    ->label('Donasi')
+                    ->getStateUsing(function (Location $record) {
+                        $total = $record->donations()->count();
+                        $amount = $record->donations()->sum('amount');
+                        return "Rp " . number_format($amount, 0, ',', '.') . " ($total donasi)";
+                    })
+                    ->description(fn (Location $record): string => $record->donations()->exists()
+                        ? 'Catatan terakhir: ' . $record->donations()->latest()->first()?->created_at?->diffForHumans()
+                        : 'Tidak ada donasi'
+                    ),
+                Tables\Columns\ToggleColumn::make('is_active')
+                    ->label('Aktif'),
                 Tables\Columns\TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()
@@ -67,9 +101,11 @@ class LocationResource extends Resource
                 //
             ])
             ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\ActionGroup::make([
+                    Tables\Actions\EditAction::make()
+                        ->modalWidth('lg'),
+                    Tables\Actions\DeleteAction::make(),
+                ]),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([

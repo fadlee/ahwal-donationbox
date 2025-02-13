@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasMetaColumn;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Donation extends Model
 {
+    use HasMetaColumn;
+
     protected $fillable = [
         'location_id',
         'box_id',

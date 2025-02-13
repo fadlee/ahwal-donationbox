@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Traits\HasMetaColumn;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Location extends Model
 {
+    use HasMetaColumn;
+
     protected $fillable = [
         'name',
         'address',
@@ -22,5 +25,10 @@ class Location extends Model
     public function boxes(): HasMany
     {
         return $this->hasMany(Box::class);
+    }
+
+    public function donations(): HasMany
+    {
+        return $this->hasMany(Donation::class);
     }
 }

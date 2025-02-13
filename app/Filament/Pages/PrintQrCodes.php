@@ -13,12 +13,13 @@ class PrintQrCodes extends Page
     use InteractsWithForms;
 
     protected static ?string $navigationIcon = 'heroicon-o-printer';
+    protected static ?int $navigationSort = 30;
 
     protected static string $view = 'filament.pages.filament-form';
 
-    protected static ?string $title = 'Print QR Codes';
+    protected static ?string $title = 'Cetak QR Code';
 
-    protected static ?string $navigationGroup = 'Process';
+    protected static ?string $navigationGroup = 'Proses';
 
     public string $submitButtonLabel = 'Print';
 
@@ -37,25 +38,48 @@ class PrintQrCodes extends Page
                 Forms\Components\Grid::make(2)
                     ->schema([
                         Forms\Components\Section::make()
+                            ->description('Cetak QR Code untuk ditempelkan di kotak.')
                             ->schema([
-                                // Forms\Components\Fieldset::make('Filter QR Codes')
-                                //     ->schema([
-                                //         Forms\Components\Toggle::make('is_active')
-                                //             ->label('Active')
-                                //             ->live(),
-                                //         Forms\Components\Toggle::make('has_location')
-                                //             ->label('Has Location')
-                                //             ->live(),
-                                //     ])->columnSpan(1),
+                                Forms\Components\Fieldset::make('Filter QR Code')
+                                    ->schema([
+                                        Forms\Components\Select::make('limit')
+                                            ->label('Limit')
+                                            ->options([
+                                                10 => 10,
+                                                25 => 25,
+                                                50 => 50,
+                                                100 => 100,
+                                            ])
+                                            ->default(25)
+                                            ->live()
+                                            ->columnSpan(1),
+                                        Forms\Components\ToggleButtons::make('condition')
+                                            ->label('Kondisi')
+                                            ->inline()->grouped()
+                                            ->options([
+                                                'all' => 'Semua',
+                                                'has_location' => 'Aktif',
+                                                'has_no_location' => 'Belum Aktif',
+                                            ])
+                                            ->default('has_no_location')
+                                            ->live()
+                                            ->columnSpan(2),
+                                    ])
+                                    ->columns(4)
+                                    ->columnSpanFull(),
                                 Forms\Components\CheckboxList::make('codes')
-                                    ->label('Select Codes to Print')
+                                    ->label('Pilih kode yang akan dicetak')
                                     ->options(function (Forms\Get $get) {
                                         return Box::query()
-                                            ->when($get('is_active'), function ($query) use ($get) {
-                                                $query->where('is_active', $get('is_active'));
+                                            ->limit($get('limit'))
+                                            ->when($get('condition') == 'has_no_location', function ($query) {
+                                                $query->whereNull('location_id');
                                             })
-                                            ->when($get('has_location'), function ($query) {
+                                            ->when($get('condition') == 'has_location', function ($query) {
                                                 $query->whereHas('location');
+                                            })
+                                            ->when($get('condition') == 'all', function ($query) {
+                                                //
                                             })
                                             ->pluck('code', 'code')
                                             ->toArray();
@@ -70,7 +94,7 @@ class PrintQrCodes extends Page
 
     public function submit()
     {
-        Cache::set('qrcodes', $this->data['codes'], 60);
+        Cache::set('qrcodes', $this->form->getState()['codes'], 60);
         redirect()->route('qr.print');
     }
 }

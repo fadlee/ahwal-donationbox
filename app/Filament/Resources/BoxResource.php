@@ -20,11 +20,21 @@ class BoxResource extends Resource
 {
     protected static ?string $model = Box::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-archive-box';
+    protected static ?string $navigationIcon = 'heroicon-o-qr-code';
 
     protected static ?string $navigationGroup = 'Data';
 
     protected static ?int $navigationSort = 2;
+
+    public static function getModelLabel(): string
+    {
+        return 'Kode';
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return 'Kode';
+    }
 
     public static function canAccess(): bool
     {
@@ -70,6 +80,17 @@ class BoxResource extends Resource
                     ->default('-')
                     ->sortable()
                     ->searchable(),
+                Tables\Columns\TextColumn::make('donations_summary')
+                    ->label('Donations')
+                    ->getStateUsing(function (Box $record) {
+                        $total = $record->donations()->count();
+                        $amount = $record->donations()->sum('amount');
+                        return "Rp " . number_format($amount, 0, ',', '.') . " ($total donasi)";
+                    })
+                    ->description(fn (Box $record): string => $record->donations()->exists()
+                        ? 'Catatan terakhir: ' . $record->donations()->latest()->first()?->created_at?->diffForHumans()
+                        : 'Tidak ada donasi'
+                    ),
                 Tables\Columns\ToggleColumn::make('is_active')
                     ->sortable(),
                 Tables\Columns\TextColumn::make('created_at')
