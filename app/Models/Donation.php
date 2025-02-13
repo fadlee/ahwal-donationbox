@@ -27,6 +27,11 @@ class Donation extends Model
         return $this->belongsTo(User::class, 'collected_by');
     }
 
+    public function collector(): BelongsTo
+    {
+        return $this->collectedBy();
+    }
+
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class);
