@@ -61,45 +61,37 @@ class ActivateQrCode extends Page
                             ->live()
                             ->afterStateUpdated(function ($state, $set) {
                                 $this->validateOnly('data.qr_code');
-
-                                $box = Box::where('code', $state)->first();
-                                $set('location_id', $box?->location_id);
+                                $set('ready_for_activation', true);
                             }),
+                        Forms\Components\Hidden::make('ready_for_activation'),
                         Forms\Components\Select::make('location_id')
                             ->label('Lokasi')
                             ->options(Location::all()->pluck('name', 'id'))
-                            ->visible(
-                                function($get) {
-                                    // show only if the code valid and not yet activated
-                                    $box = Box::where('code', $get('qr_code'))->first();
-                                    if (!$box) return false;
-                                    if ($box->location_id) return false;
-                                    return true;
-                                }
-                            )
+                            ->visible(fn ($get) => $get('ready_for_activation') && !$get('new_location'))
                             ->required()
                             ->searchable()
-                            ->preload()
-                            // ->createOptionForm([
-                            //     Forms\Components\TextInput::make('name')
-                            //         ->label('Nama Lokasi')
-                            //         ->required()
-                            //         ->maxLength(255),
-                            //     Forms\Components\Textarea::make('address')
-                            //         ->label('Alamat'),
-                            //     Forms\Components\TextInput::make('contact_name')
-                            //         ->label('Kontak Person'),
-                            //     Forms\Components\TextInput::make('contact_number')
-                            //         ->label('No. Telp/Whatsapp'),
-                            // ])
-                            // ->createOptionUsing(function ($data, $set, $get) {
-                            //     return Location::create($data);
-                            // })
-                            // ->createOptionAction(function (Forms\Components\Actions\Action $action) {
-                            //     $action->modalWidth('md')
-                            //         ->modalHeading('Tambah Lokasi Baru');
-                            // })
-                            ,
+                            ->preload(),
+                        Forms\Components\Checkbox::make('new_location')
+                            ->label('Tambah Lokasi Baru')
+                            ->visible(fn ($get) => $get('ready_for_activation'))
+                            ->live(),
+                        Forms\Components\Fieldset::make('Detail Lokasi Baru')
+                            ->statePath('location')
+                            ->hidden(fn ($get) => $get('new_location') != 'yes')
+                            ->schema([
+                                Forms\Components\TextInput::make('name')
+                                    ->label('Nama Lokasi')
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->columnSpanFull(),
+                                Forms\Components\Textarea::make('address')
+                                    ->label('Alamat')
+                                    ->columnSpanFull(),
+                                Forms\Components\TextInput::make('contact_name')
+                                    ->label('Kontak Person'),
+                                Forms\Components\TextInput::make('contact_number')
+                                    ->label('No. Telp/Whatsapp'),
+                            ]),
                     ]),
             ]);
     }
@@ -126,6 +118,11 @@ class ActivateQrCode extends Page
                 ->warning()
                 ->send();
             return;
+        }
+
+        if ($data['new_location'] && !empty($data['location'])) {
+            $location = Location::create($data['location']);
+            $data['location_id'] = $location->id;
         }
 
         $box->update([

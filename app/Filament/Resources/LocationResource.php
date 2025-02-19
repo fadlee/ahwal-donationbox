@@ -12,6 +12,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Support\HtmlString;
 
 class LocationResource extends Resource
 {
@@ -68,18 +69,27 @@ class LocationResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
-                    ->label('Nama Lokasi')
-                    ->searchable(),
+                    ->label('Lokasi')
+                    ->searchable()
+                    ->formatStateUsing(fn (string $state, $record) => new HtmlString(<<<STR
+                        $state<br>
+                        $record->address
+                    STR)),
                 Tables\Columns\TextColumn::make('address')
                     ->label('Alamat')
                     ->searchable()
-                    ->limit(50),
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('contact_name')
                     ->label('Kontak Person')
-                    ->searchable(),
+                    ->searchable()
+                    ->formatStateUsing(fn (string $state, $record) => new HtmlString(<<<STR
+                        $state<br>
+                        $record->contact_number
+                    STR)),
                 Tables\Columns\TextColumn::make('contact_number')
                     ->label('Nomor Kontak')
-                    ->searchable(),
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('donations_summary')
                     ->label('Total Donasi')
                     ->getStateUsing(function (Location $record) {
@@ -95,6 +105,7 @@ class LocationResource extends Resource
                 Tables\Columns\ToggleColumn::make('is_active')
                     ->label('Aktif'),
             ])
+            ->defaultSort('created_at', 'desc')
             ->filters([
                 //
             ])
