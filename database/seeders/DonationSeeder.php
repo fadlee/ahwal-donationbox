@@ -32,7 +32,7 @@ class DonationSeeder extends Seeder
                 $location = $locations->random();
 
                 // Calculate random amount around the trend
-                $randomVariation = rand(-200000, 200000);
+                $randomVariation = rand(-200, 200) * 1000;
                 $amount = $baseAmount + $trendIncrease + $randomVariation;
 
                 // Create donation with a random day in the month
@@ -45,7 +45,6 @@ class DonationSeeder extends Seeder
                     'amount' => $amount,
                     'collected_by' => $user->id,
                     'meta' => json_encode([
-                        'payment_method' => $this->getRandomPaymentMethod(),
                         'notes' => 'Sample donation for testing',
                         'transaction_date' => $donationDate->format('Y-m-d H:i:s')
                     ]),

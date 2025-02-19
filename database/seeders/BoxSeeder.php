@@ -17,7 +17,7 @@ class BoxSeeder extends Seeder
             $numBoxes = rand(2, 3);
             for ($i = 1; $i <= $numBoxes; $i++) {
                 Box::create([
-                    'code' => "BOX-" . strtoupper(substr($location->name, 0, 3)) . "-{$i}",
+                    'code' => Box::uniqueCode(),
                     'location_id' => $location->id,
                     'is_active' => true
                 ]);
