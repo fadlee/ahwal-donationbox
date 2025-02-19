@@ -23,7 +23,7 @@ class PrintQrCodes extends Page
 
     protected static ?string $navigationGroup = 'Proses';
 
-    public string $submitButtonLabel = 'Print';
+    public string $submitButtonLabel = 'Cetak';
 
     public ?array $data = [];
 
@@ -103,29 +103,7 @@ class PrintQrCodes extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('generate')
-                ->label('Generate QR Codes')
-                ->form([
-                    Forms\Components\TextInput::make('count')
-                        ->label('Number of QR Codes')
-                        ->default(10)
-                        ->required()
-                        ->numeric(),
-                ])
-                ->color('gray')
-                ->icon('heroicon-o-qr-code')
-                ->modalWidth('md')
-                ->action(function (array $data): void {
-                    for ($i = 0; $i < $data['count']; $i++) {
-                        Box::create(['code' => Box::uniqueCode()]);
-                    }
-
-                    Notification::make()
-                        ->title('Success')
-                        ->body($data['count'] . ' QR Codes generated successfully.')
-                        ->success()
-                        ->send();
-                }),
+            Box::makeGenerateQrCodesAction(),
         ];
     }
 }

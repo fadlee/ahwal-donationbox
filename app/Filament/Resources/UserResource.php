@@ -27,6 +27,9 @@ class UserResource extends Resource
 
     protected static ?int $navigationSort = 20;
 
+    protected static ?string $modelLabel = 'Pengguna';
+    protected static ?string $pluralModelLabel = 'Pengguna';
+
     public static function canAccess(): bool
     {
         return auth()->user()->role === 'admin';
@@ -38,12 +41,14 @@ class UserResource extends Resource
             ->columns(1)
             ->schema([
                 Forms\Components\TextInput::make('name')
+                    ->label('Nama')
                     ->required(),
                 Forms\Components\TextInput::make('email')
                     ->email()
                     ->required()
                     ->unique(ignoreRecord: true),
                 Forms\Components\Select::make('role')
+                    ->label('Peran')
                     ->options([
                         'admin' => 'Admin',
                         'staff' => 'Staff',
@@ -76,11 +81,14 @@ class UserResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('name')
+                    ->label('Nama')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('email')
+                    ->label('Email')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('role')
                     ->badge()
+                    ->label('Peran')
                     ->color(fn (?string $state) => match ($state) {
                         'admin' => 'danger',
                         'staff' => 'success',

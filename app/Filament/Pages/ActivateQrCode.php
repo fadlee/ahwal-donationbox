@@ -25,7 +25,7 @@ class ActivateQrCode extends Page
 
     protected static ?string $title = 'Aktivasi QR Code';
 
-    public string $submitButtonLabel = 'Aktivasi QR Code';
+    public string $submitButtonLabel = 'Aktifkan';
     public string $submitButtonAlignment = 'left';
 
     public ?array $data = [];
