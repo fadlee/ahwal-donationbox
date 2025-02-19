@@ -5,6 +5,8 @@ namespace App\Filament\Pages;
 use App\Models\Box;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
+use Filament\Notifications\Notification;
+use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Illuminate\Support\Facades\Cache;
 
@@ -96,5 +98,34 @@ class PrintQrCodes extends Page
     {
         Cache::set('qrcodes', $this->form->getState()['codes'], 60);
         redirect()->route('qr.print');
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('generate')
+                ->label('Generate QR Codes')
+                ->form([
+                    Forms\Components\TextInput::make('count')
+                        ->label('Number of QR Codes')
+                        ->default(10)
+                        ->required()
+                        ->numeric(),
+                ])
+                ->color('gray')
+                ->icon('heroicon-o-qr-code')
+                ->modalWidth('md')
+                ->action(function (array $data): void {
+                    for ($i = 0; $i < $data['count']; $i++) {
+                        Box::create(['code' => Box::uniqueCode()]);
+                    }
+
+                    Notification::make()
+                        ->title('Success')
+                        ->body($data['count'] . ' QR Codes generated successfully.')
+                        ->success()
+                        ->send();
+                }),
+        ];
     }
 }
