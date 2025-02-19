@@ -74,6 +74,7 @@ class ActivateQrCode extends Page
                                     $box = Box::where('code', $get('qr_code'))->first();
                                     if (!$box) return false;
                                     if ($box->location_id) return false;
+                                    return true;
                                 }
                             )
                             ->required()
