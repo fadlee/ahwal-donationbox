@@ -36,8 +36,14 @@ class LocationResource extends Resource
     public static function form(Form $form): Form
     {
         return $form
-            ->schema([
-                Forms\Components\TextInput::make('name')
+            ->schema(self::getFormSchema())
+            ->columns(1);
+    }
+
+    public static function getFormSchema(): array
+    {
+        return [
+            Forms\Components\TextInput::make('name')
                     ->label('Nama Lokasi')
                     ->required()
                     ->maxLength(255),
@@ -54,8 +60,7 @@ class LocationResource extends Resource
                     ->label('Aktif')
                     ->required()
                     ->default(true),
-            ])
-            ->columns(1);
+        ];
     }
 
     public static function table(Table $table): Table
@@ -76,7 +81,7 @@ class LocationResource extends Resource
                     ->label('Nomor Kontak')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('donations_summary')
-                    ->label('Donasi')
+                    ->label('Total Donasi')
                     ->getStateUsing(function (Location $record) {
                         $total = $record->donations()->count();
                         $amount = $record->donations()->sum('amount');
@@ -85,17 +90,10 @@ class LocationResource extends Resource
                     ->description(fn (Location $record): string => $record->donations()->exists()
                         ? 'Catatan terakhir: ' . $record->donations()->latest()->first()?->created_at?->diffForHumans()
                         : 'Tidak ada donasi'
-                    ),
+                    )
+                    ->sortable(query: fn ($query, $direction) => $query->withSum('donations', 'amount')->orderBy('donations_sum_amount', $direction)),
                 Tables\Columns\ToggleColumn::make('is_active')
                     ->label('Aktif'),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 //
@@ -118,6 +116,14 @@ class LocationResource extends Resource
     {
         return [
             'index' => Pages\ManageLocations::route('/'),
+            'view' => Pages\ViewLocation::route('/{record}'),
+        ];
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            RelationManagers\DonationsRelationManager::class,
         ];
     }
 }

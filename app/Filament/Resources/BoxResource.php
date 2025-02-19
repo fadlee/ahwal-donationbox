@@ -64,6 +64,7 @@ class BoxResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('code')
+                    ->label('Kode')
                     ->getStateUsing(function (Box $record) {
                         $src = route('qr.generate', $record->code);
                         $img = new HtmlString(<<<CODE
@@ -77,11 +78,12 @@ class BoxResource extends Resource
                     ->sortable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('location.name')
+                    ->label('Lokasi')
                     ->default('-')
                     ->sortable()
                     ->searchable(),
                 Tables\Columns\TextColumn::make('donations_summary')
-                    ->label('Donations')
+                    ->label('Total Donasi')
                     ->getStateUsing(function (Box $record) {
                         $total = $record->donations()->count();
                         $amount = $record->donations()->sum('amount');
@@ -90,17 +92,11 @@ class BoxResource extends Resource
                     ->description(fn (Box $record): string => $record->donations()->exists()
                         ? 'Catatan terakhir: ' . $record->donations()->latest()->first()?->created_at?->diffForHumans()
                         : 'Tidak ada donasi'
-                    ),
+                    )
+                    ->sortable(query: fn ($query, $direction) => $query->withSum('donations', 'amount')->orderBy('donations_sum_amount', $direction)),
                 Tables\Columns\ToggleColumn::make('is_active')
+                    ->label('Aktif')
                     ->sortable(),
-                Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
                 Tables\Filters\TernaryFilter::make('is_active'),

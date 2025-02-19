@@ -51,45 +51,6 @@ class DonationResource extends Resource
     {
         return $form
             ->schema([
-                QrCodeInput::make('qr_code')
-                    ->label('Scan QR Code')
-                    ->visibleOn('create')
-                    ->required()
-                    ->rules([
-                        fn (): \Closure => function (string $attribute, $value, \Closure $fail) {
-                            $box = Box::where('code', $value)->first();
-                            if (!$box) {
-                                $fail('QR Code tidak valid.');
-                            }
-                            if (!$box->location_id) {
-                                $fail('QR Code belum diaktivasi.');
-                            }
-                        },
-                    ])
-                    ->live()
-                    ->afterStateUpdated(function (Forms\Set $set, $state, \Livewire\Component $livewire) {;
-                        // trigger validation on change
-                        $livewire->validate();
-
-                        // auto fill box based on qr code
-                        $box = Box::where('code', $state)->first();
-                        if ($box?->id) {
-                            $set('box_id', $box->id);
-                        }
-                        $set('location_id', $box?->location_id);
-                    }),
-                Forms\Components\Select::make('box_id')
-                    ->label('Kode Kotak')
-                    ->relationship('box', 'code')
-                    ->searchable()
-                    ->disabled()
-                    ->preload()
-                    ->live()
-                    ->afterStateUpdated(function (Forms\Set $set, $state) {
-                        // auto fill location based on box
-                        $box = Box::find($state);
-                        $set('location_id', $box->location_id);
-                    }),
                 Forms\Components\Select::make('location_id')
                     ->label('Lokasi')
                     ->relationship('location', 'name')
@@ -102,8 +63,10 @@ class DonationResource extends Resource
                     ->numeric(),
                 Forms\Components\Textarea::make('meta.notes')
                     ->label('Catatan'),
-                Forms\Components\Hidden::make('collected_by')
-                    ->default(auth()->user()->id),
+                Forms\Components\Select::make('collected_by')
+                    ->label('Petugas')
+                    ->relationship('collectedBy', 'name')
+                    ->required(),
             ])->columns(1);
     }
 
@@ -114,9 +77,9 @@ class DonationResource extends Resource
                 Tables\Columns\TextColumn::make('location.name')
                     ->label('Lokasi')
                     ->searchable(),
-                Tables\Columns\TextColumn::make('box.code')
-                    ->label('Kode Kotak')
-                    ->searchable(),
+                // Tables\Columns\TextColumn::make('box.code')
+                //     ->label('Kode Kotak')
+                //     ->searchable(),
                 Tables\Columns\TextColumn::make('amount')
                     ->label('Jumlah')
                     ->money()
@@ -125,17 +88,18 @@ class DonationResource extends Resource
                     ->label('Nama Petugas')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                Tables\Columns\TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->label('Waktu Pencatatan')
+                    ->dateTime('d M Y H:i')
+                    ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                //
+                Tables\Filters\SelectFilter::make('collector')
+                    ->label('Petugas')
+                    ->relationship('collectedBy', 'name'),
+                Tables\Filters\SelectFilter::make('location')
+                    ->label('Lokasi')
+                    ->relationship('location', 'name'),
             ])
             ->actions([
                 Tables\Actions\ActionGroup::make([

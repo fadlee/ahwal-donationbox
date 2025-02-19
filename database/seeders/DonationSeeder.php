@@ -42,7 +42,7 @@ class DonationSeeder extends Seeder
                 Donation::create([
                     'location_id' => $location->id,
                     'box_id' => $box->id,
-                    'amount' => $amount,
+                    'amount' => abs($amount),
                     'collected_by' => $user->id,
                     'meta' => json_encode([
                         'notes' => 'Sample donation for testing',
