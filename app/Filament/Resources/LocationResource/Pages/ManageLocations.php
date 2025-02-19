@@ -14,6 +14,8 @@ class ManageLocations extends ManageRecords
     {
         return [
             Actions\CreateAction::make()
+                ->label('Tambah Lokasi')
+                ->icon('heroicon-o-plus')
                 ->modalWidth('lg'),
         ];
     }

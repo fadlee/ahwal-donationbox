@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\DonationResource\Pages;
 
+use App\Filament\Pages\CollectDonation;
 use App\Filament\Resources\DonationResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ManageRecords;
@@ -13,8 +14,10 @@ class ManageDonations extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make()
-                ->modalWidth('lg'),
+            Actions\Action::make('create')
+                ->label('Donasi Baru')
+                ->icon('heroicon-o-plus')
+                ->url(CollectDonation::getUrl()),
         ];
     }
 }

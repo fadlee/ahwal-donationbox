@@ -14,6 +14,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class DonationResource extends Resource
@@ -37,6 +38,11 @@ class DonationResource extends Resource
     }
 
     public static function canAccess(): bool
+    {
+        return auth()->id();
+    }
+
+    public static function canEdit(Model $record): bool
     {
         return auth()->user()->role === 'admin';
     }
@@ -113,7 +119,7 @@ class DonationResource extends Resource
                     ->searchable(),
                 Tables\Columns\TextColumn::make('amount')
                     ->label('Jumlah')
-                    ->numeric()
+                    ->money()
                     ->sortable(),
                 Tables\Columns\TextColumn::make('collectedBy.name')
                     ->label('Nama Petugas')

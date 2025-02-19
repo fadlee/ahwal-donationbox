@@ -20,16 +20,6 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // Create regular user if not exists
-        User::firstOrCreate(
-            ['email' => 'user@example.com'],
-            [
-                'name' => 'Regular User',
-                'password' => Hash::make('password'),
-                'role' => 'user',
-            ]
-        );
-
         // Create additional sample users only if we have less than 7 users total
         $userCount = User::count();
         if ($userCount < 7) {

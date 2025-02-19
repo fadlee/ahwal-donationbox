@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
+use STS\FilamentImpersonate\Tables\Actions\Impersonate;
 
 class UserResource extends Resource
 {
@@ -79,7 +80,16 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('email')
                     ->searchable(),
                 Tables\Columns\TextColumn::make('role')
-                    ->searchable(),
+                    ->badge()
+                    ->color(fn (?string $state) => match ($state) {
+                        'admin' => 'danger',
+                        'staff' => 'success',
+                    }),
+                Tables\Columns\TextColumn::make('collectedDonations')
+                    ->label('Total Terkumpul')
+                    ->money()
+                    ->getStateUsing(fn ($record) => $record->collectedDonations()->sum('amount'))
+                    ->sortable(),
                 Tables\Columns\TextColumn::make('email_verified_at')
                     ->dateTime()
                     ->sortable()
@@ -97,6 +107,7 @@ class UserResource extends Resource
                 //
             ])
             ->actions([
+                Impersonate::make(),
                 Tables\Actions\EditAction::make()
                     ->modalWidth('lg')
                     ->before(function (array $data, User $record) {
