@@ -14,6 +14,8 @@ class ManageUsers extends ManageRecords
     {
         return [
             Actions\CreateAction::make()
+                ->label('Tambah Pengguna')
+                ->icon('heroicon-o-plus')
                 ->modalWidth('lg'),
         ];
     }

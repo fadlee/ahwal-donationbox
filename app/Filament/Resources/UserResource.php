@@ -47,8 +47,10 @@ class UserResource extends Resource
                     ->email()
                     ->required()
                     ->unique(ignoreRecord: true),
-                Forms\Components\Select::make('role')
+                Forms\Components\Radio::make('role')
                     ->label('Peran')
+                    ->inline()
+                    ->inlineLabel(false)
                     ->options([
                         'admin' => 'Admin',
                         'staff' => 'Staff',

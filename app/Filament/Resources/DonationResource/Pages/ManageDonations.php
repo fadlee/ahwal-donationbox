@@ -15,8 +15,8 @@ class ManageDonations extends ManageRecords
     {
         return [
             Actions\Action::make('create')
-                ->label('Donasi Baru')
-                ->icon('heroicon-o-plus')
+                ->label('Catat Donasi')
+                ->icon('heroicon-o-pencil')
                 ->url(CollectDonation::getUrl()),
         ];
     }

@@ -42,10 +42,10 @@ class Box extends Model
     public static function makeGenerateQrCodesAction(): Action
     {
         return Action::make('generate')
-            ->label('Generate QR Codes')
+            ->label('Generate QR Code')
             ->form([
                 TextInput::make('count')
-                    ->label('Number of QR Codes')
+                    ->label('Jumlah QR Code')
                     ->default(10)
                     ->required()
                     ->numeric(),
